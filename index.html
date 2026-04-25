@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ID Search Website</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+<style>
+body{
+    font-family: Arial, sans-serif;
+    padding:20px;
+    background:#f4f4f4;
+}
+.container{
+    max-width:500px;
+    margin:auto;
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 0 10px rgba(0,0,0,0.1);
+}
+input,button{
+    width:100%;
+    padding:10px;
+    margin:8px 0;
+    border:1px solid #ccc;
+    border-radius:6px;
+}
+button{
+    background:#007bff;
+    color:white;
+    cursor:pointer;
+}
+button:hover{
+    background:#0056b3;
+}
+.result{
+    background:#eef;
+    padding:10px;
+    border-radius:8px;
+    margin-top:15px;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+<h2>Upload Excel & Search</h2>
+
+<input type="file" id="fileInput">
+
+<input type="text" id="searchColumn" placeholder="Enter ID Column Name (Example: ID)">
+<input type="text" id="latColumn" placeholder="Enter Latitude Column Name">
+<input type="text" id="longColumn" placeholder="Enter Longitude Column Name">
+
+<input type="text" id="searchValue" placeholder="Search ID">
+<button onclick="searchData()">Search</button>
+
+<div class="result" id="output"></div>
+</div>
+
+<script>
+let excelData = [];
+
+document.getElementById('fileInput').addEventListener('change', function(e){
+    const file = e.target.files[0];
+    const reader = new FileReader();
+
+    reader.onload = function(event){
+        const data = new Uint8Array(event.target.result);
+        const workbook = XLSX.read(data, {type:'array'});
+        const sheet = workbook.Sheets[workbook.SheetNames[0]];
+        excelData = XLSX.utils.sheet_to_json(sheet);
+        alert("Excel Uploaded Successfully!");
+    };
+
+    reader.readAsArrayBuffer(file);
+});
+
+function searchData(){
+    let searchColumn = document.getElementById('searchColumn').value.trim();
+    let latColumn = document.getElementById('latColumn').value.trim();
+    let longColumn = document.getElementById('longColumn').value.trim();
+    let searchValue = document.getElementById('searchValue').value.trim();
+
+    let result = excelData.find(row => row[searchColumn] == searchValue);
+
+    if(result){
+        document.getElementById('output').innerHTML = `
+            <b>ID:</b> ${searchValue}<br>
+            <b>Latitude:</b> ${result[latColumn]}<br>
+            <b>Longitude:</b> ${result[longColumn]}
+        `;
+    } else {
+        document.getElementById('output').innerHTML = "No Record Found";
+    }
+}
+</script>
+
+</body>
+</html>
